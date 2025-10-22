@@ -1,6 +1,5 @@
 import React from "react";
-import { View, StyleSheet, ScrollView, Pressable } from "react-native";
-import { ThemedView } from "@/components/themed-view";
+import { View, StyleSheet, Pressable } from "react-native";
 import { ThemedText } from "@/components/themed-text";
 import { useRouter } from "expo-router";
 import ParallaxScrollView from "../parallax-scroll-view";
