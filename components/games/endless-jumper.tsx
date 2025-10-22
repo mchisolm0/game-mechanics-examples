@@ -192,6 +192,14 @@ export function EndlessJumperGame() {
   const handleRightRelease = () =>
     setKeysPressed((prev) => ({ ...prev, right: false }));
 
+  const handleJump = () => {
+    setPlayer((prev) => ({
+      ...prev,
+      velocityY: JUMP_STRENGTH,
+      isJumping: true,
+    }));
+  };
+
   const handleReset = () => {
     setPlayer({
       x: (windowWidth - PLAYER_SIZE) / 2,
@@ -333,6 +341,22 @@ export function EndlessJumperGame() {
           <Text style={styles.buttonText}>← LEFT</Text>
         </Pressable>
 
+        {gameOver ? (
+          <Pressable
+            style={[styles.button, styles.resetButton]}
+            onPress={handleReset}
+          >
+            <Text style={styles.buttonText}>RESTART</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            style={[styles.button, styles.jumpButton]}
+            onPress={handleJump}
+          >
+            <Text style={styles.buttonText}>JUMP</Text>
+          </Pressable>
+        )}
+
         <Pressable
           style={[styles.button, styles.rightButton]}
           onPressIn={handleRightPress}
@@ -340,15 +364,6 @@ export function EndlessJumperGame() {
         >
           <Text style={styles.buttonText}>RIGHT →</Text>
         </Pressable>
-
-        {gameOver && (
-          <Pressable
-            style={[styles.button, styles.resetButton]}
-            onPress={handleReset}
-          >
-            <Text style={styles.buttonText}>RESTART</Text>
-          </Pressable>
-        )}
       </View>
 
       {/* Educational info (as modal) */}
@@ -496,6 +511,9 @@ const styles = StyleSheet.create({
   },
   rightButton: {
     backgroundColor: "#FF6B6B",
+  },
+  jumpButton: {
+    backgroundColor: "#4ECDC4",
   },
   resetButton: {
     backgroundColor: "#4ECDC4",
