@@ -1,0 +1,194 @@
+🎮 GAME MECHANICS EDUCATIONAL APP - ARCHITECTURE DIAGRAM
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                         📱 APP ENTRY POINT                           │
+│                      app/_layout.tsx (Root)                          │
+└─────────────────┬───────────────────────────────────────────────────┘
+                  │
+                  ▼
+        ┌─────────────────────┐
+        │  Tab Navigation     │
+        │ app/(tabs)/_layout  │
+        └──────┬──────────────┘
+               │
+        ┌──────┴──────┬────────┬────────┬────────┐
+        │             │        │        │        │
+        ▼             ▼        ▼        ▼        ▼
+    ┌────────┐   ┌──────┐  ┌──────┐ ┌────────┐ ┌─────────┐
+    │ Home   │   │Plat- │  │Top-  │ │Endless │ │  Free   │
+    │(index) │   │former│  │Down  │ │Jumper  │ │Movement │
+    └────┬───┘   └──┬───┘  └──┬───┘ └────┬───┘ └────┬────┘
+         │          │         │          │         │
+         │          │         │          │         │
+         ▼          ▼         ▼          ▼         ▼
+    ┌─────────────────────────────────────────────────────┐
+    │          components/games/ (Game Logic)            │
+    ├─────────────────────────────────────────────────────┤
+    │ ├─ intro-screen.tsx          (Home/Overview)      │
+    │ ├─ platformer-game.tsx       (2D Physics)         │
+    │ ├─ topdown-game.tsx          (4-Dir Movement)     │
+    │ ├─ endless-jumper.tsx        (Platform Hopping)   │
+    │ └─ free-movement.tsx         (Exploration)        │
+    └──────────────┬──────────────────────────────────┘
+                   │
+        ┌──────────┼──────────┐
+        │          │          │
+        ▼          ▼          ▼
+   ┌────────┐  ┌──────┐  ┌──────────┐
+   │  Game  │  │Input │  │Collision │
+   │ Loop   │  │State │  │Detection │
+   │(60 FPS)│  │Track │  │(AABB)    │
+   └────────┘  └──────┘  └──────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GAME LOOP PATTERN (All Games)
+
+setInterval(fn, 1000/60) 60 times per second
+         │
+         ▼
+    ┌─────────────────┐
+    │ Get Current     │
+    │ State           │
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │ 1. Apply Input  │
+    │    (keysPressed)│
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │ 2. Update       │
+    │    Physics      │
+    │    (gravity,    │
+    │     velocity)   │
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │ 3. Check        │
+    │    Collisions   │
+    │    (AABB)       │
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │ 4. Update       │
+    │    Game State   │
+    │    (score,      │
+    │     items)      │
+    └────────┬────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │ 5. Return New   │
+    │    State        │
+    │    (triggers    │
+    │     re-render)  │
+    └────────┬────────┘
+             │
+             └──→ (React renders new frame)
+                        │
+                        ▼
+                    ┌──────────┐
+                    │ Display  │
+                    │ Updated  │
+                    │ Screen   │
+                    └──────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COLLISION DETECTION (AABB)
+
+Object 1 (Player)          Object 2 (Obstacle)
+┌──────────┐              ┌──────────┐
+│ x1, y1   │              │ x2, y2   │
+│ w1 x h1  │              │ w2 x h2  │
+└──────────┘              └──────────┘
+
+Check all 4 sides:
+✓ x1 < x2 + w2       (left of obj1 < right of obj2)
+✓ x1 + w1 > x2       (right of obj1 > left of obj2)
+✓ y1 < y2 + h2       (top of obj1 < bottom of obj2)
+✓ y1 + h1 > y2       (bottom of obj1 > top of obj2)
+
+If ALL 4 are TRUE → COLLISION! ✓
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STATE MANAGEMENT
+
+const [player, setPlayer] = useState({
+  x: number,           ← Horizontal position
+  y: number,           ← Vertical position
+  velocityY: number,   ← Falling/jumping speed (for physics)
+  isJumping: boolean   ← Currently jumping?
+})
+
+const [keysPressed, setKeysPressed] = useState({
+  left: boolean,       ← Is left button pressed?
+  right: boolean,      ← Is right button pressed?
+  up: boolean,         ← Is up button pressed?
+  down: boolean        ← Is down button pressed?
+})
+
+const [platforms, setPlatforms] = useState<Platform[]>([])
+  ↓ Array of game objects that can be added/removed
+
+const [score, setScore] = useState(0)
+  ↓ Game progress tracking
+
+const [gameOver, setGameOver] = useState(false)
+  ↓ Game state machine
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PHYSICS (Velocity-Based)
+
+Each Frame:
+  velocity += acceleration    (Apply forces)
+  position += velocity        (Update position)
+
+Example - Falling:
+  Frame 1: velocity = 0       position = 100
+  Frame 2: velocity = 0.6     position = 100.6
+  Frame 3: velocity = 1.2     position = 101.8
+  Frame 4: velocity = 1.8     position = 103.6
+  
+  Gets faster each frame! (falling accelerates)
+
+Example - Jumping:
+  Jump pressed: velocity = -12 (negative = upward)
+  Frame 1: velocity = -11.4   position = y - 12   (going up slower)
+  Frame 5: velocity = 0       position = y - 30   (peak)
+  Frame 10: velocity = 3      position = y - 20   (falling)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DATA FLOW SUMMARY
+
+User Input
+    ↓
+onPressIn/onPressOut
+    ↓
+Update keysPressed state
+    ↓
+Game Loop (60 FPS)
+    ↓
+Check keysPressed
+    ↓
+Update player position
+    ↓
+Check collisions
+    ↓
+Update game state (score, etc)
+    ↓
+setPlayer/setScore/etc
+    ↓
+React re-renders with new state
+    ↓
+Screen updates with new positions
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
