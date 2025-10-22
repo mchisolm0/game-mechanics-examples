@@ -1,7 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, Pressable, Text, Dimensions } from 'react-native';
-import { ThemedView } from '@/components/themed-view';
-import { ThemedText } from '@/components/themed-text';
+import React, { useState, useEffect, useRef } from "react";
+import {
+  View,
+  StyleSheet,
+  Pressable,
+  Text,
+  Dimensions,
+  Modal,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { ThemedView } from "@/components/themed-view";
+import { ThemedText } from "@/components/themed-text";
 
 const GRAVITY = 0.6;
 const JUMP_STRENGTH = -12;
@@ -17,9 +26,13 @@ interface PlayerState {
 }
 
 export function PlatformerGame() {
-  const windowHeight = Dimensions.get('window').height;
-  const windowWidth = Dimensions.get('window').width;
-  const gameHeight = windowHeight - 200;
+  const insets = useSafeAreaInsets();
+  const tabBarHeight = useBottomTabBarHeight();
+  const windowHeight = Dimensions.get("window").height;
+  const windowWidth = Dimensions.get("window").width;
+  // Reduce game area height and add safe bottom padding so controls don't overlap the tab bar
+  const safeBottomOffset = Math.max(12, insets.bottom + tabBarHeight + 12);
+  const gameHeight = Math.max(240, windowHeight - 320 - safeBottomOffset);
 
   const [player, setPlayer] = useState<PlayerState>({
     x: 50,
@@ -29,6 +42,7 @@ export function PlatformerGame() {
   });
 
   const [keysPressed, setKeysPressed] = useState({ left: false, right: false });
+  const [showInfo, setShowInfo] = useState(false);
   const gameLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Game loop - runs on every frame
@@ -56,12 +70,16 @@ export function PlatformerGame() {
           newPlayer.x = Math.max(0, newPlayer.x - MOVE_SPEED);
         }
         if (keysPressed.right) {
-          newPlayer.x = Math.min(windowWidth - PLAYER_SIZE, newPlayer.x + MOVE_SPEED);
+          newPlayer.x = Math.min(
+            windowWidth - PLAYER_SIZE,
+            newPlayer.x + MOVE_SPEED,
+          );
         }
 
         // Boundary collisions
         if (newPlayer.x < 0) newPlayer.x = 0;
-        if (newPlayer.x > windowWidth - PLAYER_SIZE) newPlayer.x = windowWidth - PLAYER_SIZE;
+        if (newPlayer.x > windowWidth - PLAYER_SIZE)
+          newPlayer.x = windowWidth - PLAYER_SIZE;
 
         return newPlayer;
       });
@@ -85,16 +103,42 @@ export function PlatformerGame() {
     });
   };
 
-  const handleLeftPress = () => setKeysPressed((prev) => ({ ...prev, left: true }));
-  const handleLeftRelease = () => setKeysPressed((prev) => ({ ...prev, left: false }));
-  const handleRightPress = () => setKeysPressed((prev) => ({ ...prev, right: true }));
-  const handleRightRelease = () => setKeysPressed((prev) => ({ ...prev, right: false }));
+  const handleLeftPress = () =>
+    setKeysPressed((prev) => ({ ...prev, left: true }));
+  const handleLeftRelease = () =>
+    setKeysPressed((prev) => ({ ...prev, left: false }));
+  const handleRightPress = () =>
+    setKeysPressed((prev) => ({ ...prev, right: true }));
+  const handleRightRelease = () =>
+    setKeysPressed((prev) => ({ ...prev, right: false }));
 
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="subtitle" style={styles.title}>
-        2D Platformer
-      </ThemedText>
+    <ThemedView style={[styles.container, { paddingBottom: safeBottomOffset }]}>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 4,
+        }}
+      >
+        <ThemedText type="subtitle" style={styles.title}>
+          2D Platformer
+        </ThemedText>
+        <Pressable
+          onPress={() => setShowInfo(true)}
+          style={{
+            paddingVertical: 6,
+            paddingHorizontal: 10,
+            borderRadius: 8,
+            backgroundColor: "#4A90E2",
+          }}
+        >
+          <Text style={{ color: "white", fontWeight: "bold", fontSize: 12 }}>
+            Info
+          </Text>
+        </Pressable>
+      </View>
       <ThemedText style={styles.info}>
         Jump to avoid obstacles and reach the goal!
       </ThemedText>
@@ -105,16 +149,17 @@ export function PlatformerGame() {
           styles.gameArea,
           {
             height: gameHeight,
-            backgroundColor: '#87CEEB',
+            backgroundColor: "#87CEEB",
           },
-        ]}>
+        ]}
+      >
         {/* Ground */}
         <View
           style={[
             styles.ground,
             {
               height: GROUND_HEIGHT,
-              backgroundColor: '#8B7355',
+              backgroundColor: "#8B7355",
             },
           ]}
         />
@@ -129,8 +174,11 @@ export function PlatformerGame() {
               left: player.x,
               top: player.y,
             },
-          ]}>
-          <ThemedText style={{ fontSize: 30, textAlign: 'center' }}>🟦</ThemedText>
+          ]}
+        >
+          <ThemedText style={{ fontSize: 30, textAlign: "center" }}>
+            🟦
+          </ThemedText>
         </View>
       </View>
 
@@ -139,32 +187,78 @@ export function PlatformerGame() {
         <Pressable
           style={[styles.button, styles.leftButton]}
           onPressIn={handleLeftPress}
-          onPressOut={handleLeftRelease}>
+          onPressOut={handleLeftRelease}
+        >
           <Text style={styles.buttonText}>← LEFT</Text>
         </Pressable>
 
-        <Pressable style={[styles.button, styles.jumpButton]} onPress={handleJump}>
+        <Pressable
+          style={[styles.button, styles.jumpButton]}
+          onPress={handleJump}
+        >
           <Text style={styles.buttonText}>JUMP</Text>
         </Pressable>
 
         <Pressable
           style={[styles.button, styles.rightButton]}
           onPressIn={handleRightPress}
-          onPressOut={handleRightRelease}>
+          onPressOut={handleRightRelease}
+        >
           <Text style={styles.buttonText}>RIGHT →</Text>
         </Pressable>
       </View>
 
-      {/* Educational info */}
-      <View style={styles.infoBox}>
-        <ThemedText type="defaultSemiBold">How it works:</ThemedText>
-        <ThemedText style={styles.infoText}>
-          • Gravity pulls the player down constantly{'\n'}
-          • Jump applies negative velocity{'\n'}
-          • Collision stops vertical movement on ground{'\n'}
-          • Left/Right move horizontally
-        </ThemedText>
-      </View>
+      {/* Info button + modal */}
+
+      <Modal
+        visible={showInfo}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setShowInfo(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 24,
+          }}
+        >
+          <View
+            style={{
+              width: "90%",
+              maxWidth: 520,
+              backgroundColor: "white",
+              borderRadius: 12,
+              padding: 16,
+            }}
+          >
+            <ThemedText type="defaultSemiBold" style={{ marginBottom: 8 }}>
+              How it works
+            </ThemedText>
+            <ThemedText
+              style={{ fontSize: 13, lineHeight: 18, marginBottom: 12 }}
+            >
+              • Gravity pulls the player down constantly{"\n"}• Jump applies
+              negative velocity{"\n"}• Collision stops vertical movement on
+              ground{"\n"}• Left/Right move horizontally
+            </ThemedText>
+            <Pressable
+              onPress={() => setShowInfo(false)}
+              style={{
+                alignSelf: "flex-end",
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+                borderRadius: 8,
+                backgroundColor: "#4A90E2",
+              }}
+            >
+              <Text style={{ color: "white", fontWeight: "bold" }}>Close</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </ThemedView>
   );
 }
@@ -173,7 +267,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
   },
   title: {
     marginBottom: 8,
@@ -183,55 +277,55 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   gameArea: {
-    backgroundColor: '#87CEEB',
+    backgroundColor: "#87CEEB",
     borderRadius: 12,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: 16,
-    position: 'relative',
+    position: "relative",
     borderWidth: 2,
-    borderColor: '#333',
+    borderColor: "#333",
   },
   ground: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
-    width: '100%',
+    width: "100%",
   },
   player: {
-    position: 'absolute',
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: "absolute",
+    justifyContent: "center",
+    alignItems: "center",
     borderRadius: 4,
   },
   controlsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     gap: 8,
     marginBottom: 12,
   },
   button: {
     padding: 12,
     borderRadius: 8,
-    backgroundColor: '#4A90E2',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#4A90E2",
+    justifyContent: "center",
+    alignItems: "center",
     flex: 1,
   },
   leftButton: {
-    backgroundColor: '#FF6B6B',
+    backgroundColor: "#FF6B6B",
   },
   rightButton: {
-    backgroundColor: '#FF6B6B',
+    backgroundColor: "#FF6B6B",
   },
   jumpButton: {
-    backgroundColor: '#4ECDC4',
+    backgroundColor: "#4ECDC4",
   },
   buttonText: {
-    color: 'white',
-    fontWeight: 'bold',
+    color: "white",
+    fontWeight: "bold",
     fontSize: 12,
   },
   infoBox: {
-    backgroundColor: '#F0F0F0',
+    backgroundColor: "#F0F0F0",
     padding: 12,
     borderRadius: 8,
     marginTop: 12,
@@ -240,5 +334,48 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 8,
     lineHeight: 18,
+  },
+  infoButton: {
+    alignSelf: "flex-start",
+    backgroundColor: "#E8F0FE",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#90CAF9",
+  },
+  infoButtonText: {
+    color: "#1565C0",
+    fontWeight: "bold",
+    fontSize: 12,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 520,
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 16,
+  },
+  modalTitle: {
+    marginBottom: 8,
+  },
+  modalBody: {
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 12,
+  },
+  modalClose: {
+    alignSelf: "flex-end",
+    backgroundColor: "#4ECDC4",
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
   },
 });

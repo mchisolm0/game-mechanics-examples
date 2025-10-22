@@ -3,6 +3,8 @@ import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { useRouter } from "expo-router";
+import ParallaxScrollView from "../parallax-scroll-view";
+import { Image } from "expo-image";
 
 export function IntroScreen() {
   const router = useRouter();
@@ -45,194 +47,194 @@ export function IntroScreen() {
   ];
 
   return (
-    <ThemedView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <ThemedText type="title" style={styles.mainTitle}>
-            🎮 Game Mechanics
-          </ThemedText>
-          <ThemedText type="subtitle" style={styles.subtitle}>
-            Learn Game Development Fundamentals
-          </ThemedText>
-          <ThemedText style={styles.description}>
-            Explore four interactive games that teach core concepts used in
-            professional game development.
-          </ThemedText>
-        </View>
+    <ParallaxScrollView
+      headerImage={
+        <Image
+          source={require("@/assets/images/partial-react-logo.png")}
+          style={{ width: "100%", height: "100%" }}
+          contentFit="cover"
+        />
+      }
+      headerBackgroundColor={{ dark: "#000000", light: "#ffffff" }}
+    >
+      {/* Header */}
+      <View style={styles.header}>
+        <ThemedText type="title" style={styles.mainTitle}>
+          🎮 Game Mechanics
+        </ThemedText>
+        <ThemedText type="subtitle" style={styles.subtitle}>
+          Learn Game Development Fundamentals
+        </ThemedText>
+        <ThemedText style={styles.description}>
+          Explore four interactive games that teach core concepts used in
+          professional game development.
+        </ThemedText>
+      </View>
 
-        {/* Games Grid */}
-        <View style={styles.gamesContainer}>
-          {games.map((game, index) => (
-            <Pressable
-              key={index}
-              style={styles.gameCard}
-              onPress={() => {
-                const route = `/(tabs)/${game.route}` as const;
-                router.push(route as any);
-              }}
-            >
-              <View style={styles.gameCardContent}>
-                <ThemedText type="defaultSemiBold" style={styles.gameTitle}>
-                  {game.title}
-                </ThemedText>
-                <ThemedText style={styles.gameDescription}>
-                  {game.description}
-                </ThemedText>
-                <View style={styles.conceptsContainer}>
-                  {game.concepts.map((concept, idx) => (
-                    <View key={idx} style={styles.conceptBadge}>
-                      <ThemedText style={styles.conceptText}>
-                        {concept}
-                      </ThemedText>
-                    </View>
-                  ))}
-                </View>
-                <ThemedText style={styles.tapText}>Tap to Play →</ThemedText>
+      {/* Games Grid */}
+      <View style={styles.gamesContainer}>
+        {games.map((game, index) => (
+          <Pressable
+            key={index}
+            style={styles.gameCard}
+            onPress={() => {
+              const route = `/(tabs)/${game.route}` as const;
+              router.push(route as any);
+            }}
+          >
+            <View style={styles.gameCardContent}>
+              <ThemedText type="defaultSemiBold" style={styles.gameTitle}>
+                {game.title}
+              </ThemedText>
+              <ThemedText style={styles.gameDescription}>
+                {game.description}
+              </ThemedText>
+              <View style={styles.conceptsContainer}>
+                {game.concepts.map((concept, idx) => (
+                  <View key={idx} style={styles.conceptBadge}>
+                    <ThemedText style={styles.conceptText}>
+                      {concept}
+                    </ThemedText>
+                  </View>
+                ))}
               </View>
-            </Pressable>
-          ))}
+              <ThemedText style={styles.tapText}>Tap to Play →</ThemedText>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+
+      {/* Key Concepts Section */}
+      <View style={styles.conceptsSection}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>
+          Key Programming Concepts
+        </ThemedText>
+
+        <View style={styles.conceptItem}>
+          <ThemedText type="defaultSemiBold">🔄 Game Loop</ThemedText>
+          <ThemedText style={styles.conceptDescription}>
+            All games run at 60 FPS using setInterval. Updates happen each
+            frame: input, physics, collision detection, rendering.
+          </ThemedText>
         </View>
 
-        {/* Key Concepts Section */}
-        <View style={styles.conceptsSection}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Key Programming Concepts
+        <View style={styles.conceptItem}>
+          <ThemedText type="defaultSemiBold">📍 Collision Detection</ThemedText>
+          <ThemedText style={styles.conceptDescription}>
+            AABB (Axis-Aligned Bounding Box) checks if two rectangular objects
+            overlap. Essential for game interactions.
           </ThemedText>
+        </View>
 
-          <View style={styles.conceptItem}>
-            <ThemedText type="defaultSemiBold">🔄 Game Loop</ThemedText>
-            <ThemedText style={styles.conceptDescription}>
-              All games run at 60 FPS using setInterval. Updates happen each
-              frame: input, physics, collision detection, rendering.
+        <View style={styles.conceptItem}>
+          <ThemedText type="defaultSemiBold">⬆️ Physics Systems</ThemedText>
+          <ThemedText style={styles.conceptDescription}>
+            Objects have velocity and acceleration. Gravity pulls downward,
+            jumps apply upward velocity, movement adds horizontal velocity.
+          </ThemedText>
+        </View>
+
+        <View style={styles.conceptItem}>
+          <ThemedText type="defaultSemiBold">⌨️ Input Handling</ThemedText>
+          <ThemedText style={styles.conceptDescription}>
+            Track which keys/buttons are pressed using state. Update player
+            movement based on current input state each frame.
+          </ThemedText>
+        </View>
+
+        <View style={styles.conceptItem}>
+          <ThemedText type="defaultSemiBold">🎯 State Management</ThemedText>
+          <ThemedText style={styles.conceptDescription}>
+            React hooks manage player position, velocity, score, game state.
+            Changes trigger re-renders showing new positions.
+          </ThemedText>
+        </View>
+      </View>
+
+      {/* Learning Path */}
+      <View style={styles.learningPath}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>
+          📚 Suggested Learning Path
+        </ThemedText>
+
+        <View style={styles.pathStep}>
+          <View style={[styles.stepBadge, { backgroundColor: "#4ECDC4" }]}>
+            <ThemedText style={styles.stepNumber}>1</ThemedText>
+          </View>
+          <View style={styles.stepContent}>
+            <ThemedText type="defaultSemiBold">Start: Free Movement</ThemedText>
+            <ThemedText style={styles.stepDescription}>
+              Learn basic input and simple collision detection
             </ThemedText>
           </View>
+        </View>
 
-          <View style={styles.conceptItem}>
+        <View style={styles.pathStep}>
+          <View style={[styles.stepBadge, { backgroundColor: "#FF6B6B" }]}>
+            <ThemedText style={styles.stepNumber}>2</ThemedText>
+          </View>
+          <View style={styles.stepContent}>
             <ThemedText type="defaultSemiBold">
-              📍 Collision Detection
+              Next: Top-Down Adventure
             </ThemedText>
-            <ThemedText style={styles.conceptDescription}>
-              AABB (Axis-Aligned Bounding Box) checks if two rectangular objects
-              overlap. Essential for game interactions.
-            </ThemedText>
-          </View>
-
-          <View style={styles.conceptItem}>
-            <ThemedText type="defaultSemiBold">⬆️ Physics Systems</ThemedText>
-            <ThemedText style={styles.conceptDescription}>
-              Objects have velocity and acceleration. Gravity pulls downward,
-              jumps apply upward velocity, movement adds horizontal velocity.
-            </ThemedText>
-          </View>
-
-          <View style={styles.conceptItem}>
-            <ThemedText type="defaultSemiBold">⌨️ Input Handling</ThemedText>
-            <ThemedText style={styles.conceptDescription}>
-              Track which keys/buttons are pressed using state. Update player
-              movement based on current input state each frame.
-            </ThemedText>
-          </View>
-
-          <View style={styles.conceptItem}>
-            <ThemedText type="defaultSemiBold">🎯 State Management</ThemedText>
-            <ThemedText style={styles.conceptDescription}>
-              React hooks manage player position, velocity, score, game state.
-              Changes trigger re-renders showing new positions.
+            <ThemedText style={styles.stepDescription}>
+              See moving obstacles and independent directional input
             </ThemedText>
           </View>
         </View>
 
-        {/* Learning Path */}
-        <View style={styles.learningPath}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            📚 Suggested Learning Path
-          </ThemedText>
-
-          <View style={styles.pathStep}>
-            <View style={[styles.stepBadge, { backgroundColor: "#4ECDC4" }]}>
-              <ThemedText style={styles.stepNumber}>1</ThemedText>
-            </View>
-            <View style={styles.stepContent}>
-              <ThemedText type="defaultSemiBold">
-                Start: Free Movement
-              </ThemedText>
-              <ThemedText style={styles.stepDescription}>
-                Learn basic input and simple collision detection
-              </ThemedText>
-            </View>
+        <View style={styles.pathStep}>
+          <View style={[styles.stepBadge, { backgroundColor: "#FFB366" }]}>
+            <ThemedText style={styles.stepNumber}>3</ThemedText>
           </View>
-
-          <View style={styles.pathStep}>
-            <View style={[styles.stepBadge, { backgroundColor: "#FF6B6B" }]}>
-              <ThemedText style={styles.stepNumber}>2</ThemedText>
-            </View>
-            <View style={styles.stepContent}>
-              <ThemedText type="defaultSemiBold">
-                Next: Top-Down Adventure
-              </ThemedText>
-              <ThemedText style={styles.stepDescription}>
-                See moving obstacles and independent directional input
-              </ThemedText>
-            </View>
-          </View>
-
-          <View style={styles.pathStep}>
-            <View style={[styles.stepBadge, { backgroundColor: "#FFB366" }]}>
-              <ThemedText style={styles.stepNumber}>3</ThemedText>
-            </View>
-            <View style={styles.stepContent}>
-              <ThemedText type="defaultSemiBold">
-                Level Up: Platformer
-              </ThemedText>
-              <ThemedText style={styles.stepDescription}>
-                Master gravity, velocity, and jumping mechanics
-              </ThemedText>
-            </View>
-          </View>
-
-          <View style={styles.pathStep}>
-            <View style={[styles.stepBadge, { backgroundColor: "#9C27B0" }]}>
-              <ThemedText style={styles.stepNumber}>4</ThemedText>
-            </View>
-            <View style={styles.stepContent}>
-              <ThemedText type="defaultSemiBold">
-                Challenge: Endless Jumper
-              </ThemedText>
-              <ThemedText style={styles.stepDescription}>
-                Learn dynamic spawning and complex game state
-              </ThemedText>
-            </View>
+          <View style={styles.stepContent}>
+            <ThemedText type="defaultSemiBold">Level Up: Platformer</ThemedText>
+            <ThemedText style={styles.stepDescription}>
+              Master gravity, velocity, and jumping mechanics
+            </ThemedText>
           </View>
         </View>
 
-        {/* Tips Section */}
-        <View style={styles.tipsSection}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            💡 Learning Tips
-          </ThemedText>
-          <ThemedText style={styles.tipItem}>
-            • Try each game and understand its mechanics before reading the code
-          </ThemedText>
-          <ThemedText style={styles.tipItem}>
-            • Look for the &apsHow it works&aps section at the bottom of each
-            game
-          </ThemedText>
-          <ThemedText style={styles.tipItem}>
-            • Experiment by changing speed, size, and color constants
-          </ThemedText>
-          <ThemedText style={styles.tipItem}>
-            • Trace through the collision detection logic step by step
-          </ThemedText>
-          <ThemedText style={styles.tipItem}>
-            • Try combining mechanics from different games into new ideas
-          </ThemedText>
+        <View style={styles.pathStep}>
+          <View style={[styles.stepBadge, { backgroundColor: "#9C27B0" }]}>
+            <ThemedText style={styles.stepNumber}>4</ThemedText>
+          </View>
+          <View style={styles.stepContent}>
+            <ThemedText type="defaultSemiBold">
+              Challenge: Endless Jumper
+            </ThemedText>
+            <ThemedText style={styles.stepDescription}>
+              Learn dynamic spawning and complex game state
+            </ThemedText>
+          </View>
         </View>
+      </View>
 
-        {/* Footer spacing */}
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </ThemedView>
+      {/* Tips Section */}
+      <View style={styles.tipsSection}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>
+          💡 Learning Tips
+        </ThemedText>
+        <ThemedText style={styles.tipItem}>
+          • Try each game and understand its mechanics before reading the code
+        </ThemedText>
+        <ThemedText style={styles.tipItem}>
+          • Look for the &apsHow it works&aps section at the bottom of each game
+        </ThemedText>
+        <ThemedText style={styles.tipItem}>
+          • Experiment by changing speed, size, and color constants
+        </ThemedText>
+        <ThemedText style={styles.tipItem}>
+          • Trace through the collision detection logic step by step
+        </ThemedText>
+        <ThemedText style={styles.tipItem}>
+          • Try combining mechanics from different games into new ideas
+        </ThemedText>
+      </View>
+
+      {/* Footer spacing */}
+      <View style={{ height: 40 }} />
+    </ParallaxScrollView>
   );
 }
 
